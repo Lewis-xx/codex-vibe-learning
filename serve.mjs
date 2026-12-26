@@ -23,7 +23,8 @@ const BASE = `http://${HOST}:${PORT}`;
 const ALLOWED_HOSTS = [`${HOST}:${PORT}`, `localhost:${PORT}`];
 const LOG_FILE = path.join(ROOT, 'server.log');
 const SELF = fileURLToPath(import.meta.url);
-const APP = 'vibe-learning-codex';
+// 安装版和源码版即使误用同一端口，也不能相互重启或停止。
+const APP = process.env.VIBE_LEARNING_INSTALLED === '1' ? 'codex-vibe-learning-windows' : 'vibe-learning-codex';
 // 服务自己的代码改过，打开时就重启服务
 const CODE = String(Math.max(...['serve.mjs', 'render.mjs', 'codex.mjs'].map((f) => fs.statSync(path.join(HERE, f)).mtimeMs)));
 
