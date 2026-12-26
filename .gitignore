@@ -3,3 +3,15 @@ node_modules/
 *.tmp
 # 维护者自己的笔记、课程工具、旧的提交记录：只在本机，不上传
 local/
+
+# 本地学习数据、日志和开发环境
+learning-data/
+.vibe-learning/
+.test/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.lnk
+Thumbs.db

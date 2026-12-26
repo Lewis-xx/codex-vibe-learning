@@ -1,80 +1,51 @@
-# Vibe Learning
+# Codex Vibe Learning
 
-想学什么，写一句话。AI 回答你的时候，会一边讲一边把背后的道理画成一张图：有哪几样东西、它们怎么连、背后是哪条规律。看懂了图，你就能自己往下推。
+在 Windows 上用中文提问，让 Codex 一边解释，一边画出示意图。可以选中图文里的某句话继续问，也可以用自己的话复述，再对照图检查理解。
 
-它在你自己的 Mac 上运行，用你自己的 Claude Code。
+这是 [Tasihi89/vibe-learning](https://github.com/Tasihi89/vibe-learning) 的社区改编版，使用本机登录的 Codex，保留了原项目的图解、追问、复述和思维模型功能。与原版使用不同的默认端口和数据目录。
 
-![首页：写一句想学的](docs/images/home.png)
+## 在 Windows 上运行
 
-![一步步翻的图：每页出一个变化，讲它的话就画在旁边](docs/images/step.png)
+1. 安装并登录 Codex 桌面应用，或准备好已登录且支持 `codex app-server` 的 `codex.exe`。本版使用实验性 app-server 接口，已在 Windows 上用 Codex CLI `0.180.0-alpha.5.1` 和 Node.js 24 测试。
+2. [下载 ZIP](https://github.com/Lewis-xx/codex-vibe-learning/archive/refs/heads/main.zip)，解压到可写的目录。也可以用下方的 Git 命令获取源码。
+3. 双击解压后目录里的 `start.cmd`，浏览器会打开 [学习首页](http://127.0.0.1:4179/)。启动器会先查找 Codex 自带的 Node.js，找不到时使用系统的 `node.exe`。如果两者都没有，请安装 [Node.js](https://nodejs.org/) 24。无需运行 `npm install`。
+4. 输入一个问题，例如「为什么两个四分之一等于二分之一？」，按回车。选中回答里没看懂的部分，点「问 Codex」继续追问。
 
-![翻到最后，整张图连起来](docs/images/answer.png)
+关闭网页后，本机服务会继续运行。等回答和项目准备完成后，双击 `stop.cmd` 即可关闭服务。
 
-## 能做什么
+## 从终端运行
 
-- **每个回答一张 AI 自己画的图**。图上写真名字（术语），每个跟一句大白话。讲的是有先后的事，图会一页一页翻：每页出一个变化，讲它的那句话就画在旁边，像老师在白板上边讲边画。
-- **哪段没看懂，选中它接着问**。问答挂在旁边的备注里，备注还能展开成一整页，里面再选中再问。
-- **记着你一路是怎么问下来的**。左边的目录、顶上的地图，重点的页可以标颜色。
-- **复述**：想看看自己是不是真懂了，用自己的话讲一遍。AI 把你讲的画出来，和正确的对比，改掉想错的地方。改好的图可以收进首页的「思维模型」。
-- **都在你自己的电脑上**：学习记录存在本机，提问用的是你自己的 Claude Code 登录和额度。
+如果系统里可以直接使用 `node`，也可以在 PowerShell 中运行以下命令。
 
-## 安装
-
-需要一台 Mac，装好并登录了 [Claude Code](https://claude.com/claude-code)。
-
-**方法一（推荐）**：打开 Claude Code，把这句话发给它：
-
-```
-帮我安装 Vibe Learning：https://github.com/Tasihi89/vibe-learning
+```powershell
+git clone https://github.com/Lewis-xx/codex-vibe-learning.git
+Set-Location codex-vibe-learning
+node serve.mjs
 ```
 
-一两分钟就装好。装好后浏览器会自己打开首页，桌面上多一个「Vibe Learning」图标，Claude 会告诉你怎么用。
+运行 `node serve.mjs stop` 关闭服务。运行 `node serve.mjs run` 可在前台查看日志。
 
-**方法二**：打开「终端」，粘贴这一行，按回车：
+## 数据和配置
 
-```
-curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash
-```
+服务默认只监听本机地址 `127.0.0.1:4179`。提问需要联网，会使用你的 Codex 额度。新建项目时，回答问题和整理背景资料分别调用 Codex。问题、相关上下文和所用资料会交给 Codex 处理，请勿输入密码或密钥。
 
-### 给 Claude 看：帮用户安装时照这个做
+学习记录保存在程序目录**上一级**的 `learning-data` 文件夹中，包含各项目的 `topic.json`、`data/qa/` 和 `files/`。备份时请停止服务并复制整个数据目录。放在同一父目录下的多个副本默认会共享该目录。
 
-1. 在终端运行 `curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash`。它会确认装了 Claude Code，把程序放到 `~/.claude/skills/vibe-learning/`（同时是一个 skill，以后用户打 `/vibe-learning` 就能用），没有 18 版以上的 Node 就下载一份只给它用的（放在 `~/.vibe-learning/_node/`），再在「应用程序」里做图标、桌面放快捷方式、打开首页。不需要管理员密码。
-2. 中途出错，照报错的话处理。多半是网络：上 GitHub 或 nodejs.org 要开代理的，请用户打开代理再运行一次。
-3. 跑完，把最后「装好了」那一段原样转告用户。
+可按需在启动前设置环境变量。
 
-## 怎么用
+| 变量 | 用途 |
+| --- | --- |
+| `VIBE_LEARNING_HOME` | 指定独立的学习数据目录，建议使用绝对路径 |
+| `VIBE_LEARNING_PORT` | 更改端口，停止服务时使用同一端口 |
+| `VIBE_CODEX_EXE` | 自动检测失败时，指定 `codex.exe` 的完整路径 |
+| `VIBE_LEARNING_NO_OPEN` | 设为 `1` 时仅启动服务，不自动打开网页 |
 
-- **打开**：点桌面上的「Vibe Learning」（「应用程序」里也有，可以拖到程序坞），或者在 Claude Code 里打 `/vibe-learning`。
-- **学**：在首页写一句想学的东西，按回车。有先后的事，图会分几页，点「下一步」往下翻。
-- **追问**：哪一段没看懂，用鼠标选中它，点「问 Claude」。
-- **复述**：鼠标移到回答上，点右上角的复述图标，用自己的话讲一遍。
+若网页无法提问，请确认 Codex 已登录，并检查数据目录中的 `server.log`。如果 Codex 桌面应用刚更新，先停止服务再重新启动。
 
-## 要知道的
+## 来源和许可
 
-- **花的是你 Claude Code 的额度**。每个回答都用 Opus 认真想，一个回答一般要一两分钟，比平时聊天花得多。
-- **学习记录**存在 `~/.vibe-learning/`，只在你的电脑上。
-- **AI 能碰什么**：能上网查资料；只读得到每个学习项目自己的文件夹；只能往项目的 `files/` 里存东西；不能运行命令。想让它讲你电脑上的代码、软件，在 Claude Code 里说「让 Vibe Learning 能读我电脑上的文件」（会先跟你说清楚风险）。
-- 目前只支持 Mac，页面和回答都是中文。
+基于 [Tasihi89/vibe-learning 的 a3c73c5 版本](https://github.com/Tasihi89/vibe-learning/tree/a3c73c5) 修改。Windows 版的 Codex 接口在 [codex.mjs](codex.mjs)，本地服务在 [serve.mjs](serve.mjs)。
 
-## 更新和卸载
+[原版说明](README.upstream.md)、仓库内的 Mac 安装脚本和 Claude Code 技能文档作为上游参考保留。Windows 版请使用上面的启动步骤。
 
-- **更新**：在 Claude Code 里说「更新 Vibe Learning」，或者再运行一次上面那行安装命令。学习记录不动。
-- **卸载**：在 Claude Code 里说「卸载 Vibe Learning」。
-
-## 想用 Codex 或别的 AI
-
-现在只支持 Claude Code。整个程序只有一处在调用 Claude：`serve.mjs` 里的 `startAgent()`。想换成 Codex 或别的命令行 AI，把这个仓库交给你的 AI，让它先读 `AGENTS.md` 的「换成别的 AI」，照着改这一个函数就行。
-
-## 它是怎么运转的
-
-```
-浏览器里的页面  ⇄  serve.mjs（本机的小服务，127.0.0.1:4178）  ⇄  claude -p（你自己的 Claude Code）
-                         │
-                  ~/.vibe-learning/<项目>/：问答、资料
-```
-
-页面把问题和这一页的来龙去脉发给本机的小服务，小服务调用你电脑上的 Claude Code，回答边写边传回页面，页面边收边画。回答的格式和画图的规矩在 `answer-spec.md`，设计为什么是现在这样在 `docs/design.md`，改它之前先读 `AGENTS.md`。
-
-## 协议
-
-[MIT](LICENSE)。页面用到的开源库（marked、DOMPurify、KaTeX）和它们的协议见 [`vendor/`](vendor/README.md)。
+遵循 [MIT 许可证](LICENSE)。页面使用的开源库及各自的许可证见 [vendor](vendor/)。
