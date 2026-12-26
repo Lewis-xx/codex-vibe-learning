@@ -64,6 +64,14 @@ node serve.mjs
 
 脚本会校验 Node.js 压缩包，编译启动器，并在输出目录生成单文件安装程序和 `SHA256SUMS.txt`。构建时仅收集运行所需的程序文件、许可证和版本库中的前端依赖。
 
+## 贡献者
+
+- [Tasihi89](https://github.com/Tasihi89) 开发了原版 Vibe Learning。
+- [Lewis-xx](https://github.com/Lewis-xx) 维护并发布 Windows 版。
+- [Codex](https://github.com/codex)（OpenAI 编程助手）参与了 Codex 接口适配、Windows 启动器和安装程序的开发及测试。
+
+完整的提交统计见 [GitHub Contributors](https://github.com/Lewis-xx/codex-vibe-learning/graphs/contributors)。
+
 ## 来源和许可
 
 基于 [Tasihi89/vibe-learning 的 a3c73c5 版本](https://github.com/Tasihi89/vibe-learning/tree/a3c73c5) 修改。Windows 版的 Codex 接口在 [codex.mjs](codex.mjs)，本地服务在 [serve.mjs](serve.mjs)。
